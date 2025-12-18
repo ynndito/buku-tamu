@@ -1,0 +1,101 @@
+==================================================
+PANDUAN INSTALASI CEPAT
+Buku Tamu Digital KPU
+==================================================
+
+LANGKAH 1: SETUP DATABASE
+--------------------------
+1. Buka phpMyAdmin (http://localhost/phpmyadmin)
+2. Klik "Import"
+3. Pilih file: sql/buku_tamu.sql
+4. Klik "Go" untuk import
+5. Database "buku_tamu_kpu" akan dibuat otomatis
+
+Atau via command line:
+   mysql -u root -p < sql/buku_tamu.sql
+
+
+LANGKAH 2: KONFIGURASI DATABASE
+--------------------------------
+Edit file: config/database.php
+
+Ubah jika perlu:
+- DB_HOST: 'localhost' (default)
+- DB_NAME: 'buku_tamu_kpu' (default)
+- DB_USER: 'root' (default XAMPP)
+- DB_PASS: '' (kosong untuk XAMPP default)
+
+
+LANGKAH 3: INSTALL DOMPDF
+--------------------------
+Pilih salah satu:
+
+A. Via Composer (Recommended):
+   composer install
+
+B. Manual Download:
+   1. Download dari: https://github.com/dompdf/dompdf
+   2. Extract ke: vendor/dompdf/dompdf/
+
+
+LANGKAH 4: AKSES APLIKASI
+--------------------------
+1. Buka browser
+2. Akses: http://localhost/Bukutamu/index.html
+3. Untuk admin: http://localhost/Bukutamu/login.html
+
+Default Login:
+- Username: admin
+- Password: admin123
+
+⚠️ PENTING: Ganti password setelah login pertama!
+
+
+LANGKAH 5: VERIFIKASI
+---------------------
+✓ Form pengunjung dapat diisi
+✓ Data tersimpan ke database
+✓ Admin dapat login
+✓ Dashboard menampilkan data
+✓ Export CSV/PDF berfungsi
+
+
+TROUBLESHOOTING
+---------------
+❌ Error: Database connection failed
+   → Pastikan MySQL berjalan
+   → Cek config/database.php
+
+❌ Error: Dompdf tidak ditemukan
+   → Jalankan: composer install
+   → Atau download manual ke vendor/dompdf/
+
+❌ Error: Unauthorized
+   → Pastikan sudah login sebagai admin
+   → Cek session PHP aktif
+
+❌ Form tidak muncul
+   → Cek browser console untuk error
+   → Pastikan API endpoint dapat diakses
+
+
+STRUKTUR FOLDER
+---------------
+/Bukutamu/
+├── index.html          (Halaman utama)
+├── login.html          (Login admin)
+├── logout.php          (Logout handler)
+├── config/             (Konfigurasi)
+├── auth/               (Authentication)
+├── api/                (API endpoints)
+├── admin/              (Admin dashboard)
+├── sql/                (Database script)
+└── vendor/             (Dependencies - install dulu)
+
+
+SUPPORT
+-------
+Untuk bantuan lebih lanjut, lihat README.md
+
+==================================================
+

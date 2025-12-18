@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buku Tamu Digital - KPU</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(139, 21, 56, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(139, 21, 56, 0); }
+        }
+        
+        @keyframes bounce-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        .slide-in { animation: slideIn 0.6s ease-out; }
+        .pulse-glow { animation: pulse-glow 2s infinite; }
+        .bounce-subtle { animation: bounce-subtle 3s infinite; }
+        
+        .input-group input, .input-group textarea {
+            transition: all 0.3s ease;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: #8B1538;
+            box-shadow: 0 0 0 3px rgba(139, 21, 56, 0.1);
+            outline: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #8B1538 0%, #6b0f2d 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(139, 21, 56, 0.3);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #fff5f7 0%, #ffe5eb 100%);
+            border-left: 4px solid #8B1538;
+        }
+        
+        .table-row-hover {
+            transition: all 0.2s ease;
+        }
+        
+        .table-row-hover:hover {
+            background-color: #fff5f7;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 28px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #8B1538;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-gray-100">
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center">
+    <img 
+        src="assets/img/logo-kpu.png" 
+        alt="Logo KPU"
+        class="w-9 h-9 object-contain"
+    />
+</div>
+
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800">Buku Tamu Digital</h1>
+                    <p class="text-xs text-gray-500">Komisi Pemilihan Umum</p>
+                </div>
+            </div>
+            <div class="hidden md:flex gap-6 text-sm items-center">
+                <button onclick="switchTab('form')" class="tab-btn active px-4 py-2 rounded-lg font-medium text-gray-700 transition-all" data-tab="form">
+                    📝 Form Pengunjung
+                </button>
+              
+                <span id="adminStatus" class="hidden text-xs text-gray-500">|</span>
+                <a id="adminLoginLink" href="login.html" class="hidden text-xs text-red-600 hover:text-red-700 font-semibold">Login Admin</a>
+                <a id="adminLogoutLink" href="logout.php" class="hidden text-xs text-red-600 hover:text-red-700 font-semibold">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Tab Selector -->
+    <div class="md:hidden bg-white border-b border-gray-200 flex gap-2 px-4 py-3 overflow-x-auto">
+        <button onclick="switchTab('form')" class="tab-btn-mobile active whitespace-nowrap px-4 py-2 rounded-lg font-medium text-sm" data-tab="form">📝 Form</button>
+        <button onclick="switchTab('admin')" class="tab-btn-mobile whitespace-nowrap px-4 py-2 rounded-lg font-medium text-sm" data-tab="admin">📊 Admin</button>
+    </div>
+
+    <!-- Form Pengunjung Tab -->
+    <div id="form-tab" class="tab-content fade-in">
+        <div class="max-w-6xl mx-auto px-4 py-8">
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Main Form -->
+                <div class="md:col-span-2">
+                    <div class="bg-white rounded-2xl shadow-lg p-8 card-hover">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">Formulir Kunjungan</h2>
+                        <p class="text-gray-600 text-sm mb-6">Silakan isi data diri Anda dengan lengkap</p>
+                        
+                        <div id="formMessage" class="hidden mb-4 p-4 rounded-lg"></div>
+                        
+                        <form id="visitorForm" class="space-y-6">
+                            <div id="dynamicFormFields">
+                                <!-- Form fields will be loaded dynamically from API -->
+                                <div class="text-center py-8 text-gray-500">Memuat form...</div>
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="flex gap-3 pt-4">
+                                <button type="submit" id="submitBtn" class="btn-primary flex-1 text-white font-semibold py-3 rounded-lg">
+                                    ✓ Kirim Data
+                                </button>
+                                <button type="reset" class="flex-1 border-2 border-gray-300 text-gray-700 font-semibold py-3 rounded-lg hover:bg-gray-50 transition-all">
+                                    ↻ Bersihkan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Sidebar Info -->
+                <div class="md:col-span-1 space-y-4">
+                    <!-- Jam Layanan -->
+                    <div class="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-2xl p-6 shadow-lg card-hover">
+                        <h3 class="font-bold text-lg mb-3">⏰ Jam Layanan</h3>
+                        <div class="space-y-2 text-sm">
+                            <p><span class="font-semibold">Senin - Kamis</span><br>08:00 - 16:00 WIB</p>
+                            <p><span class="font-semibold">Jumat:</span><br>08:00 - 16:30 WIB</p>
+                            <p><span class="font-semibold">Sabtu & Minggu:</span><br>Libur</p>
+                        </div>
+                    </div>
+
+                    <!-- Info Kunjungan -->
+                    <div class="bg-white rounded-2xl p-6 shadow-lg card-hover border-l-4 border-red-500">
+                        <h3 class="font-bold text-gray-800 mb-3">ℹ️ Info Kunjungan</h3>
+                        <ul class="space-y-2 text-sm text-gray-700">
+                            <li>✓ Isi formulir dengan jelas</li>
+                            <li>✓ Bawa identitas asli</li>
+                            <li>✓ Tunjukkan bukti pendaftaran</li>
+                            <li>✓ Patuhi protokol kesehatan</li>
+                            <li>✓ Jangan bising di area kantor</li>
+                        </ul>
+                    </div>
+
+                    <!-- Kebijakan Privasi -->
+                    <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200">
+                        <h3 class="font-bold text-gray-800 mb-2">🔒 Kebijakan</h3>
+                        <p class="text-xs text-gray-600">Data Anda dijaga kerahasiaan dan hanya digunakan untuk keperluan administrasi kunjungan.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard Tab -->
+    <div id="admin-tab" class="tab-content hidden">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <!-- Admin Login Required Message -->
+            <div id="adminLoginRequired" class="hidden bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-6">
+                <p class="text-yellow-800 font-semibold mb-2">⚠️ Akses Admin Diperlukan</p>
+                <p class="text-yellow-700 text-sm mb-4">Anda harus login terlebih dahulu untuk mengakses dashboard admin.</p>
+                <a href="login.html" class="inline-block bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition-all">
+                    Login Admin
+                </a>
+            </div>
+
+            <!-- Stats Cards -->
+            <div id="statsCards" class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="stat-card rounded-2xl p-6 shadow-lg card-hover">
+                    <p class="text-gray-600 text-sm mb-2">Total Pengunjung</p>
+                    <p class="text-4xl font-bold text-red-600" id="statTotal">-</p>
+                    <p class="text-xs text-gray-500 mt-2">Semua waktu</p>
+                </div>
+                <div class="stat-card rounded-2xl p-6 shadow-lg card-hover">
+                    <p class="text-gray-600 text-sm mb-2">Kunjungan Bulan Ini</p>
+                    <p class="text-4xl font-bold text-red-600" id="statMonthly">-</p>
+                    <p class="text-xs text-gray-500 mt-2" id="statMonthlyChange">Memuat...</p>
+                </div>
+                <div class="stat-card rounded-2xl p-6 shadow-lg card-hover">
+                    <p class="text-gray-600 text-sm mb-2">Rombongan</p>
+                    <p class="text-4xl font-bold text-red-600" id="statRombongan">-</p>
+                    <p class="text-xs text-gray-500 mt-2">Total kunjungan rombongan</p>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                <h2 class="text-xl font-bold text-gray-800 mb-6">Data Pengunjung Terkini</h2>
+                
+                <!-- Filters -->
+                <div class="grid md:grid-cols-4 gap-4 mb-6">
+                    <input type="text" id="searchInput" placeholder="🔍 Cari nama pengunjung..." 
+                           onkeyup="debounceSearch()" class="px-4 py-2 border border-gray-300 rounded-lg focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-200">
+                    <input type="date" id="filterDate" onchange="loadTableData()" 
+                           class="px-4 py-2 border border-gray-300 rounded-lg focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-200">
+                    <button onclick="exportCSV()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-all">
+                        📥 Export CSV
+                    </button>
+                    <button onclick="exportPDF()" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition-all">
+                        📄 Export PDF
+                    </button>
+                </div>
+
+                <!-- Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gradient-to-r from-red-500 to-red-600 text-white">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Nama</th>
+                                <th class="px-4 py-3 text-left font-semibold">Telepon</th>
+                                <th class="px-4 py-3 text-left font-semibold">Asal</th>
+                                <th class="px-4 py-3 text-left font-semibold">Tujuan</th>
+                                <th class="px-4 py-3 text-left font-semibold">Tanggal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Data akan di-generate oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="flex justify-between items-center mt-6 pt-4 border-t border-gray-200">
+                    <p class="text-sm text-gray-600">Menampilkan <span id="pageInfo">1-10</span> dari <span id="totalInfo">89</span> data</p>
+                    <div class="flex gap-2">
+                        <button onclick="prevPage()" class="px-3 py-1 border border-gray-300 rounded-lg hover:bg-gray-50 font-semibold">← Sebelumnya</button>
+                        <button onclick="nextPage()" class="px-3 py-1 border border-gray-300 rounded-lg hover:bg-gray-50 font-semibold">Berikutnya →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const rowsPerPage = 10;
+        let totalVisitors = 0;
+        let searchTimeout;
+
+        // Check admin authentication
+        async function checkAdminAuth() {
+            try {
+                const response = await fetch('api/visitors-list.php?page=1&limit=1');
+                if (response.ok) {
+                    document.getElementById('adminLoginLink').classList.add('hidden');
+                    document.getElementById('adminLogoutLink').classList.remove('hidden');
+                    document.getElementById('adminStatus').classList.remove('hidden');
+                    return true;
+                } else {
+                    document.getElementById('adminLoginLink').classList.remove('hidden');
+                    document.getElementById('adminLogoutLink').classList.add('hidden');
+                    document.getElementById('adminStatus').classList.add('hidden');
+                    return false;
+                }
+            } catch (error) {
+                return false;
+            }
+        }
+
+        // Load dynamic form fields
+        async function loadFormFields() {
+            try {
+                const response = await fetch('api/form-fields.php');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const formContainer = document.getElementById('dynamicFormFields');
+                    formContainer.innerHTML = '';
+                    
+                    const standardFields = {
+                        'nama': { type: 'text', placeholder: 'Masukkan nama lengkap Anda' },
+                        'telepon': { type: 'tel', placeholder: 'Masukkan nomor telepon Anda' },
+                        'email': { type: 'email', placeholder: 'Masukkan email Anda' },
+                        'asal_instansi': { type: 'text', placeholder: 'Nama sekolah, perusahaan, atau organisasi Anda' },
+                        'tujuan_kunjungan': { type: 'textarea', placeholder: 'Jelaskan tujuan kunjungan Anda ke KPU...' },
+                        'bertemu_dengan': { type: 'text', placeholder: 'Nama orang yang akan ditemui' },
+                        'jumlah_rombongan': { type: 'number', placeholder: 'Jumlah orang' },
+                        'nama_perwakilan': { type: 'text', placeholder: 'Nama pemimpin atau guru pendamping' },
+                        'telepon_perwakilan': { type: 'tel', placeholder: 'Nomor telepon pemimpin rombongan' },
+                        'tanggal_kunjungan': { type: 'date', placeholder: '' },
+                        'waktu_kunjungan': { type: 'time', placeholder: '' }
+                    };
+                    
+                    let hasRombonganToggle = false;
+                    let rombonganFields = [];
+                    
+                    result.data.forEach(field => {
+                        const fieldDiv = document.createElement('div');
+                        fieldDiv.className = 'input-group';
+                        
+                        const label = document.createElement('label');
+                        label.className = 'block text-sm font-semibold text-gray-700 mb-2';
+                        label.textContent = field.label + (field.is_required ? ' *' : '');
+                        
+                        let input;
+                        if (field.type === 'textarea') {
+                            input = document.createElement('textarea');
+                            input.rows = 3;
+                        } else {
+                            input = document.createElement('input');
+                            input.type = field.type || 'text';
+                        }
+                        
+                        input.name = field.name;
+                        input.className = 'w-full px-4 py-3 rounded-lg';
+                        if (standardFields[field.name]?.placeholder) {
+                            input.placeholder = standardFields[field.name].placeholder;
+                        }
+                        if (field.is_required) {
+                            input.required = true;
+                        }
+                        
+                        fieldDiv.appendChild(label);
+                        fieldDiv.appendChild(input);
+                        
+                        // Handle rombongan fields
+                        if (field.name === 'jumlah_rombongan' || field.name === 'nama_perwakilan' || field.name === 'telepon_perwakilan') {
+                            if (!hasRombonganToggle) {
+                                hasRombonganToggle = true;
+                                // Add toggle before rombongan fields
+                                const toggleDiv = document.createElement('div');
+                                toggleDiv.className = 'bg-gradient-to-r from-red-50 to-pink-50 p-4 rounded-lg border border-red-200';
+                                toggleDiv.innerHTML = `
+                                    <label class="flex items-center gap-3 cursor-pointer">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="groupToggle" onchange="toggleGroupSection()">
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span class="font-semibold text-gray-700">Kunjungan Rombongan?</span>
+                                    </label>
+                                `;
+                                formContainer.appendChild(toggleDiv);
+                                
+                                const groupSection = document.createElement('div');
+                                groupSection.id = 'groupSection';
+                                groupSection.className = 'hidden space-y-4 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400';
+                                formContainer.appendChild(groupSection);
+                            }
+                            const groupSection = document.getElementById('groupSection');
+                            groupSection.appendChild(fieldDiv);
+                        } else {
+                            formContainer.appendChild(fieldDiv);
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading form fields:', error);
+                document.getElementById('dynamicFormFields').innerHTML = 
+                    '<div class="text-center py-8 text-red-500">Gagal memuat form. Silakan refresh halaman.</div>';
+            }
+        }
+
+        // Toggle Group Section
+        function toggleGroupSection() {
+            const groupSection = document.getElementById('groupSection');
+            if (groupSection) {
+                groupSection.classList.toggle('hidden');
+            }
+        }
+
+        // Tab Switching
+        async function switchTab(tab) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabBtnsMobile = document.querySelectorAll('.tab-btn-mobile');
+            
+            tabs.forEach(t => t.classList.add('hidden'));
+            tabBtns.forEach(btn => btn.classList.remove('active', 'bg-red-50', 'text-red-700', 'border-b-2', 'border-red-500'));
+            tabBtnsMobile.forEach(btn => btn.classList.remove('active', 'bg-red-50', 'text-red-700'));
+            
+            document.getElementById(tab + '-tab').classList.remove('hidden');
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active', 'bg-red-50', 'text-red-700');
+            
+            if (tab === 'admin') {
+                const isAuth = await checkAdminAuth();
+                if (!isAuth) {
+                    document.getElementById('adminLoginRequired').classList.remove('hidden');
+                    document.getElementById('statsCards').classList.add('hidden');
+                    return;
+                }
+                document.getElementById('adminLoginRequired').classList.add('hidden');
+                document.getElementById('statsCards').classList.remove('hidden');
+                loadStatistics();
+                loadTableData();
+            }
+        }
+
+        // Load Statistics
+        async function loadStatistics() {
+            try {
+                const response = await fetch('api/statistics.php');
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('statTotal').textContent = result.data.total_visitors;
+                    document.getElementById('statMonthly').textContent = result.data.monthly_visitors;
+                    document.getElementById('statRombongan').textContent = result.data.rombongan_count;
+                    
+                    const monthlyChange = result.data.monthly_change;
+                    const changeText = monthlyChange >= 0 
+                        ? `↑ ${monthlyChange}% dari bulan lalu`
+                        : `↓ ${Math.abs(monthlyChange)}% dari bulan lalu`;
+                    document.getElementById('statMonthlyChange').textContent = changeText;
+                }
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        // Load Table Data
+        async function loadTableData() {
+            try {
+                const search = document.getElementById('searchInput').value;
+                const dateFilter = document.getElementById('filterDate').value;
+                
+                let url = `api/visitors-list.php?page=${currentPage}&limit=${rowsPerPage}`;
+                if (search) url += `&search=${encodeURIComponent(search)}`;
+                if (dateFilter) url += `&date=${dateFilter}`;
+                
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const tbody = document.getElementById('tableBody');
+                    tbody.innerHTML = '';
+                    
+                    totalVisitors = result.pagination.total;
+                    
+                    if (result.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-gray-500">Tidak ada data</td></tr>';
+                    } else {
+                        result.data.forEach(visitor => {
+                            const row = document.createElement('tr');
+                            row.classList.add('table-row-hover', 'border-b', 'border-gray-200');
+                            row.innerHTML = `
+                                <td class="px-4 py-3 font-semibold text-gray-800">${escapeHtml(visitor.nama)}</td>
+                                <td class="px-4 py-3 text-gray-600">${escapeHtml(visitor.telepon || '')}</td>
+                                <td class="px-4 py-3 text-gray-600">${escapeHtml(visitor.asal_instansi || '')}</td>
+                                <td class="px-4 py-3 text-gray-600">${escapeHtml((visitor.tujuan_kunjungan || '').substring(0, 50))}${(visitor.tujuan_kunjungan || '').length > 50 ? '...' : ''}</td>
+                                <td class="px-4 py-3 text-gray-600">${visitor.tanggal_kunjungan || ''}</td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    }
+                    
+                    const startIdx = (currentPage - 1) * rowsPerPage + 1;
+                    const endIdx = Math.min(currentPage * rowsPerPage, totalVisitors);
+                    document.getElementById('pageInfo').textContent = `${startIdx}-${endIdx}`;
+                    document.getElementById('totalInfo').textContent = totalVisitors;
+                }
+            } catch (error) {
+                console.error('Error loading table data:', error);
+                document.getElementById('tableBody').innerHTML = 
+                    '<tr><td colspan="5" class="px-4 py-8 text-center text-red-500">Gagal memuat data</td></tr>';
+            }
+        }
+
+        // Debounce search
+        function debounceSearch() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                currentPage = 1;
+                loadTableData();
+            }, 500);
+        }
+
+        // Pagination
+        function nextPage() {
+            if (currentPage * rowsPerPage < totalVisitors) {
+                currentPage++;
+                loadTableData();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                loadTableData();
+            }
+        }
+
+        // Export CSV
+        async function exportCSV() {
+            const dateFilter = document.getElementById('filterDate').value;
+            let url = 'api/export-csv.php';
+            if (dateFilter) url += `?date=${dateFilter}`;
+            window.location.href = url;
+        }
+
+        // Export PDF
+        async function exportPDF() {
+            const month = prompt('Masukkan bulan laporan (format: YYYY-MM, contoh: 2024-01):', new Date().toISOString().substring(0, 7));
+            if (month) {
+                window.location.href = `api/export-pdf.php?month=${month}`;
+            }
+        }
+
+        // Form Submit
+        document.getElementById('visitorForm')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const messageDiv = document.getElementById('formMessage');
+            messageDiv.classList.add('hidden');
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Mengirim...';
+            
+            const formData = new FormData(this);
+            const data = {};
+            
+            // Get all form inputs
+            const inputs = this.querySelectorAll('input, textarea, select');
+            inputs.forEach(input => {
+                if (input.name) {
+                    if (input.type === 'checkbox') {
+                        data[input.name] = input.checked ? 1 : 0;
+                    } else {
+                        data[input.name] = input.value;
+                    }
+                }
+            });
+            
+            // Handle rombongan toggle
+            const groupToggle = document.getElementById('groupToggle');
+            if (groupToggle) {
+                data.is_rombongan = groupToggle.checked ? 1 : 0;
+            }
+            
+            try {
+                const response = await fetch('api/guest-submit.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    messageDiv.className = 'bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg';
+                    messageDiv.textContent = result.message;
+                    messageDiv.classList.remove('hidden');
+                    this.reset();
+                    const groupSection = document.getElementById('groupSection');
+                    if (groupSection) {
+                        groupSection.classList.add('hidden');
+                        if (groupToggle) groupToggle.checked = false;
+                    }
+                } else {
+                    messageDiv.className = 'bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg';
+                    messageDiv.textContent = result.message || 'Gagal menyimpan data';
+                    messageDiv.classList.remove('hidden');
+                }
+            } catch (error) {
+                messageDiv.className = 'bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg';
+                messageDiv.textContent = 'Terjadi kesalahan. Silakan coba lagi.';
+                messageDiv.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✓ Kirim Data';
+            }
+        });
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.fade-in').forEach(el => el.style.opacity = '1');
+            loadFormFields();
+            checkAdminAuth();
+            
+            // Check if hash is admin
+            if (window.location.hash === '#admin') {
+                switchTab('admin');
+            }
+        });
+    </script>
+</body>
+</html>
